@@ -30,12 +30,13 @@ const strip = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/
     <main class="page">
       <header>
         <h1>{profile.name}</h1>
-        <p class="role">Computer Science Student · AI / ML Engineering &amp; Research · Seeking Internship</p>
+        <p class="role">Computer Science Student · AI / ML Engineering &amp; Research · Seeking Internship (Hanoi or remote)</p>
         <p class="contact">
-          {profile.location}{' · '}<a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
           {profile.phone && <>{' · '}{profile.phone}</>}
           {' · '}<a href={profile.links.linkedin}>{strip(profile.links.linkedin)}</a>
           {' · '}<a href={profile.links.github}>{strip(profile.links.github)}</a>
+          {' · '}<a href={profile.links.website}>{strip(profile.links.website)}</a>
         </p>
       </header>
 

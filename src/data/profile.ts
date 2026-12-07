@@ -16,6 +16,7 @@ export const profile = {
   phone: '(+84) 862 003 384', // shown on the CV only
   english: 'IELTS 8.0',
   links: {
+    website: 'https://chihai.vercel.app',
     github: 'https://github.com/TheNameisSea',
     linkedin: 'https://www.linkedin.com/in/do-chi-hai/',
   },
