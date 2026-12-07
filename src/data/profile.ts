@@ -13,7 +13,7 @@ export const profile = {
   location: 'Hanoi, Vietnam',
   email: 'chihaido06@gmail.com',
   emailSchool: '24hai.dc@vinuni.edu.vn',
-  phone: '', // added to the CV only when filled in
+  phone: '(+84) 862 003 384', // shown on the CV only
   english: 'IELTS 8.0',
   links: {
     github: 'https://github.com/TheNameisSea',
@@ -134,6 +134,28 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: 'lgo',
+    title: 'LGO: Local Geometry Branch',
+    kind: 'Research · ICLR 2027 submission',
+    tagline:
+      'An add-on branch that gives neural operators local geometric context, used to predict airflow anywhere in a 3D room.',
+    mine: 'Co-first author. I also built the CFD dataset pipeline.',
+    bullets: [
+      'Works straight from a boundary point cloud and its boundary conditions. It needs no signed-distance field, volume mesh or hand-picked vent positions.',
+      'Each query point attends to nearby boundary points grouped by type (supply, return, wall, leak), seen as offsets in metres.',
+      'Plugs into four host models: Geom-DeepONet, GINOT, GINO and Transolver. It is zero-initialised, so each hybrid starts identical to its host.',
+      'Improves every host model we tested, most of all on room layouts it has never seen.',
+    ],
+    tags: ['PyTorch', 'Neural operators', 'Cross-attention', 'Point clouds'],
+    links: [
+      { label: 'Code', href: 'https://github.com/TheNameisSea/lgo-indoor-airflow' },
+      { label: 'Dataset', href: 'https://doi.org/10.5281/zenodo.22955315' },
+    ],
+    featured: true,
+    wide: true,
+    glyph: 'wind',
+  },
+  {
     slug: 'trustcall',
     title: 'TrustCall',
     kind: 'Deepfake detection · in progress',
@@ -152,7 +174,6 @@ export const projects: Project[] = [
     tags: ['PyTorch', 'AASIST', 'Speech anti-spoofing', 'FastAPI', 'PySide6'],
     privateRepo: true,
     featured: true,
-    wide: true,
     cv: true,
     team: true,
     glyph: 'shield',
@@ -227,25 +248,6 @@ export const projects: Project[] = [
     cv: true,
     team: true,
     glyph: 'dna',
-  },
-  {
-    slug: 'lgo',
-    title: 'LGO: Local Geometry Branch',
-    kind: 'Research · ICLR 2027 submission',
-    tagline:
-      'An add-on branch that gives neural operators local geometric context, used to predict airflow anywhere in a 3D room.',
-    mine: 'Co-first author. I also built the CFD dataset pipeline.',
-    bullets: [
-      'Each query attends to nearby boundary points grouped by type (supply, return, wall, leak).',
-      'Improves every host model we tested, most of all on room layouts it has never seen.',
-    ],
-    tags: ['PyTorch', 'Neural operators', 'Cross-attention', 'Point clouds'],
-    links: [
-      { label: 'Code', href: 'https://github.com/TheNameisSea/lgo-indoor-airflow' },
-      { label: 'Dataset', href: 'https://doi.org/10.5281/zenodo.22955315' },
-    ],
-    featured: true,
-    glyph: 'wind',
   },
   {
     slug: 'molecular-descriptor',

@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import NeuralPlayground from '../components/NeuralPlayground.astro';
 import Glyph from '../components/Glyph.astro';
+import { Image } from 'astro:assets';
+import photo from '../assets/photos/do-chi-hai.jpg';
 import { profile, experience, publications, projects, skills, education } from '../data/profile';
 
 const visibleProjects = projects.filter((p) => !p.hidden);
@@ -50,6 +52,9 @@ const jobs = experience.filter((e) => !e.hidden);
             {profile.about.map((p) => <p>{p}</p>)}
           </div>
           <aside class="facts box mono">
+            <figure class="photo">
+              <Image src={photo} alt={`Portrait of ${profile.name}`} width={480} height={480} widths={[240, 480]} sizes="240px" loading="lazy" />
+            </figure>
             <dl>
               <dt>based in</dt><dd>{profile.location}</dd>
               <dt>studying</dt><dd>CS @ VinUniversity, year 3</dd>
@@ -63,10 +68,51 @@ const jobs = experience.filter((e) => !e.hidden);
       </div>
     </section>
 
+    <!-- ============ RESEARCH ============ -->
+    <section id="experience">
+      <div class="wrap">
+        <div class="sec-head"><span class="num">02</span><h2>experience</h2><span class="hint">git log --oneline</span></div>
+        <ol class="timeline">
+          {jobs.map((e) => (
+            <li class="job">
+              <div class="when mono">{e.end === 'incoming' ? `${e.start} · incoming` : `${e.start} → ${e.end}`}</div>
+              <div class="job-body">
+                <h3>{e.role} <span class="muted">·</span> <span class="org">{e.unit}</span></h3>
+                <p class="org-line mono muted">{e.org}{e.location ? `, ${e.location}` : ''}</p>
+                <p class="summary">{e.summary}</p>
+                <ul class="bullets">{e.bullets.map((b) => <li>{b}</li>)}</ul>
+                <div class="tags">{e.tags.map((t) => <span class="tag">{t}</span>)}</div>
+                {e.links && (
+                  <div class="links mono">
+                    {e.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}
+                  </div>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <h3 class="sub pixel">publications</h3>
+        <ul class="pubs">
+          {publications.map((p) => (
+            <li class="box pub">
+              <p class="pub-title">{p.title}</p>
+              {p.authors && <p class="muted">{p.authors}</p>}
+              {p.note && <p class="pub-note">{p.note}</p>}
+              <p class="mono venue">{p.venue}</p>
+              <div class="links mono">
+                {p.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
     <!-- ============ PROJECTS ============ -->
     <section id="projects">
       <div class="wrap">
-        <div class="sec-head"><span class="num">02</span><h2>projects</h2><span class="hint">ls ./projects</span></div>
+        <div class="sec-head"><span class="num">03</span><h2>projects</h2><span class="hint">ls ./projects</span></div>
         <div class="cards">
           {featured.map((p) => (
             <article class={`card box${p.wide ? ' wide' : ''}`}>
@@ -107,47 +153,6 @@ const jobs = experience.filter((e) => !e.hidden);
             </ul>
           </>
         )}
-      </div>
-    </section>
-
-    <!-- ============ RESEARCH ============ -->
-    <section id="experience">
-      <div class="wrap">
-        <div class="sec-head"><span class="num">03</span><h2>experience</h2><span class="hint">git log --oneline</span></div>
-        <ol class="timeline">
-          {jobs.map((e) => (
-            <li class="job">
-              <div class="when mono">{e.end === 'incoming' ? `${e.start} · incoming` : `${e.start} → ${e.end}`}</div>
-              <div class="job-body">
-                <h3>{e.role} <span class="muted">·</span> <span class="org">{e.unit}</span></h3>
-                <p class="org-line mono muted">{e.org}{e.location ? `, ${e.location}` : ''}</p>
-                <p class="summary">{e.summary}</p>
-                <ul class="bullets">{e.bullets.map((b) => <li>{b}</li>)}</ul>
-                <div class="tags">{e.tags.map((t) => <span class="tag">{t}</span>)}</div>
-                {e.links && (
-                  <div class="links mono">
-                    {e.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}
-                  </div>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        <h3 class="sub pixel">publications</h3>
-        <ul class="pubs">
-          {publications.map((p) => (
-            <li class="box pub">
-              <p class="pub-title">{p.title}</p>
-              {p.authors && <p class="muted">{p.authors}</p>}
-              {p.note && <p class="pub-note">{p.note}</p>}
-              <p class="mono venue">{p.venue}</p>
-              <div class="links mono">
-                {p.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}
-              </div>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
 
@@ -249,6 +254,8 @@ const jobs = experience.filter((e) => !e.hidden);
   .about-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 32px; align-items: start; }
   .prose p { margin: 0 0 14px; font-size: 17px; }
   .facts { padding: 18px 20px; font-size: 13px; }
+  .photo { margin: 0 0 16px; width: 160px; border: 2px solid var(--line-strong); box-shadow: 4px 4px 0 var(--accent); }
+  .photo img { width: 100%; height: auto; display: block; }
   .facts dl { margin: 0; }
   .facts dt { color: var(--accent); margin-top: 10px; }
   .facts dt:first-child { margin-top: 0; }
