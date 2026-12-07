@@ -53,7 +53,7 @@ export const experience: Experience[] = [
   {
     role: 'Research Assistant',
     org: 'VinUniversity',
-    unit: 'V-IndoorCare project',
+    unit: 'Center for Environmental Intelligence (CEI)',
     start: '2025',
     end: 'Present',
     location: 'Hanoi',

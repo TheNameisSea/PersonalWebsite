@@ -23,7 +23,7 @@ Looking for AI/ML research or engineering internships, in Hanoi or remote.
 
 ---
 
-## Experience: Research Assistant, VinUniversity (V-IndoorCare project)
+## Experience: Research Assistant, Center for Environmental Intelligence (CEI) – VinUniversity
 
 **Dates:** 2025 – Present · Hanoi, Vietnam
 
