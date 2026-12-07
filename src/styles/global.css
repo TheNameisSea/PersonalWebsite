@@ -1,17 +1,17 @@
 /* ---------- tokens ---------- */
 :root {
-  --bg: #f3efe6;
-  --surface: #fbf9f4;
-  --ink: #16181d;
-  --muted: #5b5f68;
-  --line: #d6d0c2;
-  --line-strong: #16181d;
-  --accent: #c2410c; /* heat */
-  --accent-2: #0e7490; /* flow */
+  --bg: #f8eef0; /* soft blush */
+  --surface: #fdf7f8;
+  --ink: #1d171a;
+  --muted: #6b5c62;
+  --line: #e6d3d8;
+  --line-strong: #1d171a;
+  --accent: #c0395f; /* rose */
+  --accent-2: #0e7490; /* teal */
   --accent-ink: #fff;
-  --shadow: #16181d;
-  --flow-bg: #ece7dc;
-  --flow-solid: #b9b2a3;
+  --shadow: #1d171a;
+  --flow-bg: #f5e7ea;
+  --flow-solid: #d9bfc6;
 
   --font-pixel: 'VT323', ui-monospace, monospace;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
