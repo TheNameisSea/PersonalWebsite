@@ -1,0 +1,94 @@
+---
+const links = [
+  { href: '/#about', label: 'about' },
+  { href: '/#projects', label: 'projects' },
+  { href: '/#experience', label: 'experience' },
+  { href: '/#skills', label: 'skills' },
+  { href: '/cv', label: 'cv' },
+];
+---
+
+<header class="nav">
+  <div class="wrap row">
+    <a class="brand mono" href="/">hai<span class="at">@</span>vinuni<span class="muted">:~$</span><span class="cur">_</span></a>
+    <nav aria-label="Main">
+      {links.map((l) => <a class="mono" href={l.href}>{l.label}</a>)}
+    </nav>
+    <button class="theme mono" type="button" data-theme-toggle aria-label="Toggle dark mode">
+      <span class="t-light">[ ☾ dark ]</span><span class="t-dark">[ ☀ light ]</span>
+    </button>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(6px);
+    border-bottom: 2px solid var(--line-strong);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 56px;
+  }
+  .brand {
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .at { color: var(--accent); }
+  .cur { animation: blink 1s steps(1) infinite; color: var(--accent); }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .cur { animation: none; } }
+  nav {
+    display: flex;
+    gap: 18px;
+    margin-left: auto;
+  }
+  nav a {
+    font-size: 13px;
+    text-decoration: none;
+    color: var(--muted);
+  }
+  nav a:hover { color: var(--accent); }
+  .theme {
+    font-size: 12px;
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 6px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .theme:hover { border-color: var(--accent); color: var(--accent); }
+  .t-dark { display: none; }
+  :global(:root[data-theme='dark']) .t-dark { display: inline; }
+  :global(:root[data-theme='dark']) .t-light { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .t-dark { display: inline; }
+    :global(:root:not([data-theme='light'])) .t-light { display: none; }
+  }
+  @media (max-width: 720px) {
+    nav { display: none; }
+    .theme { margin-left: auto; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-theme-toggle]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const isDark =
+        root.dataset.theme === 'dark' ||
+        (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+      const next = isDark ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    }),
+  );
+</script>

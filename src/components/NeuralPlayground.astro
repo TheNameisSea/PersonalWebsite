@@ -1,0 +1,284 @@
+---
+// Live neural-network playground: a tiny MLP (5 features -> 20 -> 20 -> 1, tanh, Adam)
+// trains in the browser on points the visitor drops, and paints its decision boundary in pixels.
+---
+
+<div class="nn" data-nn>
+  <canvas aria-label="Interactive neural network: click to add training points"></canvas>
+  <div class="ctrl mono">
+    <div class="row">
+      <span class="lbl">add</span>
+      <button type="button" data-cls="1" class="on" aria-pressed="true"><i class="sw a"></i>orange</button>
+      <button type="button" data-cls="0" aria-pressed="false"><i class="sw b"></i>teal</button>
+      <button type="button" data-clear>clear</button>
+    </div>
+    <div class="row">
+      <span class="lbl">data</span>
+      <button type="button" data-preset="spiral">spiral</button>
+      <button type="button" data-preset="circles">circles</button>
+      <button type="button" data-preset="xor">xor</button>
+      <button type="button" data-preset="moons">moons</button>
+    </div>
+    <div class="stat" data-stat>epoch 0 · loss –</div>
+  </div>
+</div>
+
+<style>
+  .nn { position: absolute; inset: 0; overflow: hidden; background: var(--flow-bg); }
+  canvas {
+    width: 100%; height: 100%; display: block; cursor: crosshair;
+    image-rendering: pixelated; image-rendering: crisp-edges; touch-action: manipulation;
+  }
+  .ctrl {
+    position: absolute; top: 14px; right: 14px; z-index: 2;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    border: 2px solid var(--line-strong); box-shadow: 3px 3px 0 var(--shadow);
+    padding: 8px 10px; font-size: 11.5px; display: grid; gap: 6px; max-width: calc(100% - 28px);
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .lbl { color: var(--muted); width: 32px; }
+  button {
+    font: inherit; color: var(--ink); background: none; cursor: pointer;
+    border: 1px solid var(--line); padding: 3px 7px; display: inline-flex; align-items: center; gap: 5px;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.on { border-color: var(--line-strong); background: var(--ink); color: var(--bg); }
+  .sw { width: 8px; height: 8px; display: inline-block; }
+  .sw.a { background: var(--accent); }
+  .sw.b { background: var(--accent-2); }
+  .stat { color: var(--muted); }
+  @media (max-width: 720px) { .ctrl { top: 8px; right: 8px; font-size: 10.5px; padding: 6px 8px; } }
+</style>
+
+<script>
+  type Pt = { x: number; y: number; c: number };
+  const CELL = 8; // css px per field pixel
+  const H1 = 20, H2 = 20, F = 5;
+
+  function cssVar(n: string) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function rgb(h: string): number[] {
+    h = h.replace('#', ''); if (h.length === 3) h = [...h].map((c) => c + c).join('');
+    const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const randn = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+  function feats(x: number, y: number, out: Float32Array) { out[0] = x; out[1] = y; out[2] = x * y; out[3] = x * x; out[4] = y * y; }
+
+  // ---------- tiny MLP with Adam ----------
+  class MLP {
+    p: Float32Array[] = []; m: Float32Array[] = []; v: Float32Array[] = []; g: Float32Array[] = []; t = 0;
+    shapes = [[F, H1], [H1], [H1, H2], [H2], [H2, 1], [1]];
+    constructor() { this.reset(); }
+    reset() {
+      this.t = 0;
+      this.p = this.shapes.map((s) => {
+        const a = new Float32Array(s.reduce((x, y) => x * y, 1));
+        if (s.length === 2) { const sc = Math.sqrt(1 / s[0]); for (let i = 0; i < a.length; i++) a[i] = randn() * sc; }
+        return a;
+      });
+      this.m = this.p.map((a) => new Float32Array(a.length));
+      this.v = this.p.map((a) => new Float32Array(a.length));
+      this.g = this.p.map((a) => new Float32Array(a.length));
+    }
+    // forward for one input; fills h1,h2, returns logit
+    fwd(x: Float32Array, h1: Float32Array, h2: Float32Array) {
+      const [W1, b1, W2, b2, W3, b3] = this.p;
+      for (let j = 0; j < H1; j++) { let s = b1[j]; for (let i = 0; i < F; i++) s += x[i] * W1[i * H1 + j]; h1[j] = Math.tanh(s); }
+      for (let j = 0; j < H2; j++) { let s = b2[j]; for (let i = 0; i < H1; i++) s += h1[i] * W2[i * H2 + j]; h2[j] = Math.tanh(s); }
+      let o = b3[0]; for (let i = 0; i < H2; i++) o += h2[i] * W3[i]; return o;
+    }
+    step(data: Pt[], lr = 0.02) {
+      if (!data.length) return 0;
+      const [W1, , W2, , W3] = this.p;
+      const [gW1, gb1, gW2, gb2, gW3, gb3] = this.g;
+      this.g.forEach((a) => a.fill(0));
+      const x = new Float32Array(F), h1 = new Float32Array(H1), h2 = new Float32Array(H2);
+      const d1 = new Float32Array(H1), d2 = new Float32Array(H2);
+      let loss = 0; const n = data.length;
+      for (const pt of data) {
+        feats(pt.x, pt.y, x);
+        const o = this.fwd(x, h1, h2);
+        const pr = 1 / (1 + Math.exp(-o));
+        loss += -(pt.c * Math.log(pr + 1e-7) + (1 - pt.c) * Math.log(1 - pr + 1e-7));
+        const dO = (pr - pt.c) / n;
+        gb3[0] += dO;
+        for (let i = 0; i < H2; i++) { gW3[i] += dO * h2[i]; d2[i] = dO * W3[i] * (1 - h2[i] * h2[i]); }
+        for (let j = 0; j < H2; j++) gb2[j] += d2[j];
+        for (let i = 0; i < H1; i++) {
+          let s = 0;
+          for (let j = 0; j < H2; j++) { gW2[i * H2 + j] += h1[i] * d2[j]; s += W2[i * H2 + j] * d2[j]; }
+          d1[i] = s * (1 - h1[i] * h1[i]);
+        }
+        for (let j = 0; j < H1; j++) gb1[j] += d1[j];
+        for (let i = 0; i < F; i++) for (let j = 0; j < H1; j++) gW1[i * H1 + j] += x[i] * d1[j];
+      }
+      this.t++;
+      const b1c = 1 - 0.9 ** this.t, b2c = 1 - 0.999 ** this.t;
+      for (let k = 0; k < this.p.length; k++) {
+        const P = this.p[k], G = this.g[k], M = this.m[k], V = this.v[k];
+        for (let i = 0; i < P.length; i++) {
+          M[i] = 0.9 * M[i] + 0.1 * G[i];
+          V[i] = 0.999 * V[i] + 0.001 * G[i] * G[i];
+          P[i] -= (lr * (M[i] / b1c)) / (Math.sqrt(V[i] / b2c) + 1e-8);
+        }
+      }
+      void W1;
+      return loss / n;
+    }
+  }
+
+  // ---------- datasets (in data units, roughly within radius 1) ----------
+  function preset(name: string): Pt[] {
+    const pts: Pt[] = []; const N = innerWidth > 720 ? 70 : 40; const j = (s: number) => randn() * s;
+    if (name === 'spiral') {
+      for (let c = 0; c < 2; c++) for (let i = 0; i < N; i++) {
+        const r = (i / N) * 0.9 + 0.08, t = 1.75 * (i / N) * 2 * Math.PI + c * Math.PI;
+        pts.push({ x: r * Math.sin(t) + j(0.03), y: r * Math.cos(t) + j(0.03), c });
+      }
+    } else if (name === 'circles') {
+      for (let i = 0; i < N * 2; i++) {
+        const c = i % 2, r = c ? Math.random() * 0.4 : 0.6 + Math.random() * 0.3, t = Math.random() * 2 * Math.PI;
+        pts.push({ x: r * Math.cos(t), y: r * Math.sin(t), c });
+      }
+    } else if (name === 'xor') {
+      for (let i = 0; i < N * 2; i++) {
+        let x = Math.random() * 1.8 - 0.9, y = Math.random() * 1.8 - 0.9;
+        x += x > 0 ? 0.05 : -0.05; y += y > 0 ? 0.05 : -0.05;
+        pts.push({ x, y, c: x * y > 0 ? 1 : 0 });
+      }
+    } else {
+      for (let i = 0; i < N; i++) {
+        const t = Math.PI * (i / N);
+        pts.push({ x: Math.cos(t) * 0.6 - 0.3 + j(0.05), y: -Math.sin(t) * 0.6 + 0.15 + j(0.05), c: 1 });
+        pts.push({ x: 0.3 - Math.cos(t) * 0.6 + j(0.05), y: Math.sin(t) * 0.6 - 0.15 + j(0.05), c: 0 });
+      }
+    }
+    return pts;
+  }
+
+  function init(root: HTMLElement) {
+    const canvas = root.querySelector('canvas')!;
+    const ctx = canvas.getContext('2d', { alpha: false })!;
+    const field = document.createElement('canvas'); // low-res decision field (CELL px per pixel)
+    const fctx = field.getContext('2d')!;
+    const stat = root.querySelector('[data-stat]')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const net = new MLP();
+    let data: Pt[] = preset('spiral');
+    let cls = 1, epoch = 0, loss = NaN;
+    let W = 0, H = 0, cx = 0, cy = 0, scale = 1;
+    let img: ImageData;
+    let col = { bg: [0, 0, 0], a: [0, 0, 0], b: [0, 0, 0], ink: [0, 0, 0] };
+    let running = false, visible = true, raf = 0, idle = 0;
+
+    function readColors() {
+      col = { bg: rgb(cssVar('--flow-bg') || '#0c0e12'), a: rgb(cssVar('--accent') || '#ff7a3d'), b: rgb(cssVar('--accent-2') || '#4cc6d6'), ink: rgb(cssVar('--ink') || '#e8e4da') };
+    }
+    function build() {
+      const r = root.getBoundingClientRect();
+      W = Math.max(20, Math.ceil(r.width / CELL)); H = Math.max(12, Math.ceil(r.height / CELL));
+      field.width = W; field.height = H;
+      canvas.width = W * 2; canvas.height = H * 2; // points are drawn at half-cell resolution
+      img = fctx.createImageData(W, H);
+      // keep the data clear of the text panel on wide screens
+      const wide = r.width > 720;
+      cx = wide ? W * 0.7 : W * 0.5; cy = wide ? H * 0.5 : H * 0.62; // phones: sit below the controls
+      scale = wide ? Math.min(H * 0.44, W * 0.27) : Math.min(H * 0.34, W * 0.46);
+    }
+    const toData = (gx: number, gy: number) => [(gx - cx) / scale, -(gy - cy) / scale];
+
+    function render() {
+      const d = img.data, x = new Float32Array(F), h1 = new Float32Array(H1), h2 = new Float32Array(H2);
+      const sgn = new Int8Array(W * H);
+      for (let gy = 0; gy < H; gy++) for (let gx = 0; gx < W; gx++) {
+        const [u, v] = toData(gx + 0.5, gy + 0.5);
+        feats(u, v, x);
+        const o = net.fwd(x, h1, h2);
+        const p = 1 / (1 + Math.exp(-o)), s = 2 * p - 1;
+        const lvl = Math.min(4, Math.floor(Math.abs(s) * 5)) / 4; // posterised bands
+        const c = s > 0 ? col.a : col.b, k = 0.06 + lvl * 0.3;
+        const i = (gy * W + gx) * 4;
+        d[i] = col.bg[0] + (c[0] - col.bg[0]) * k;
+        d[i + 1] = col.bg[1] + (c[1] - col.bg[1]) * k;
+        d[i + 2] = col.bg[2] + (c[2] - col.bg[2]) * k;
+        d[i + 3] = 255;
+        sgn[gy * W + gx] = s > 0 ? 1 : -1;
+      }
+      // decision boundary pixels
+      for (let gy = 0; gy < H - 1; gy++) for (let gx = 0; gx < W - 1; gx++) {
+        const s = sgn[gy * W + gx];
+        if (s > 0 && (sgn[gy * W + gx + 1] < 0 || sgn[(gy + 1) * W + gx] < 0)) {
+          const i = (gy * W + gx) * 4;
+          for (let ch = 0; ch < 3; ch++) d[i + ch] = d[i + ch] * 0.35 + col.ink[ch] * 0.65;
+        }
+      }
+      fctx.putImageData(img, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(field, 0, 0, W * 2, H * 2);
+      // points: orange = square, teal = plus; both outlined in the background colour
+      const bg = `rgb(${col.bg.join(',')})`, ca = `rgb(${col.a.join(',')})`, cb = `rgb(${col.b.join(',')})`;
+      for (const pt of data) {
+        const gx = Math.round((cx + pt.x * scale) * 2), gy = Math.round((cy - pt.y * scale) * 2);
+        if (pt.c) {
+          ctx.fillStyle = bg; ctx.fillRect(gx - 2, gy - 2, 4, 4);
+          ctx.fillStyle = ca; ctx.fillRect(gx - 1, gy - 1, 2, 2);
+        } else {
+          ctx.fillStyle = bg; ctx.fillRect(gx - 2, gy - 1, 5, 3); ctx.fillRect(gx - 1, gy - 2, 3, 5);
+          ctx.fillStyle = cb; ctx.fillRect(gx - 1, gy, 3, 1); ctx.fillRect(gx, gy - 1, 1, 3);
+        }
+      }
+      stat.textContent = `epoch ${epoch} · loss ${Number.isFinite(loss) ? loss.toFixed(3) : '–'} · ${data.length} pts`;
+    }
+
+    function train(steps: number) { for (let i = 0; i < steps; i++) { loss = net.step(data); epoch++; } }
+
+    function loop() {
+      if (!running) return;
+      train(4);
+      render();
+      // stop burning CPU once converged; any interaction wakes it up
+      idle = loss < 0.02 ? idle + 1 : 0;
+      if (idle > 120) { running = false; return; }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (reduced) { train(600); render(); return; }
+      idle = 0;
+      if (!running && visible) { running = true; raf = requestAnimationFrame(loop); }
+    }
+    function stop() { running = false; cancelAnimationFrame(raf); }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const r = canvas.getBoundingClientRect();
+      const gx = ((e.clientX - r.left) / r.width) * W, gy = ((e.clientY - r.top) / r.height) * H;
+      const [x, y] = toData(gx, gy);
+      const c = e.shiftKey || e.button === 2 ? 1 - cls : cls;
+      data.push({ x, y, c });
+      start();
+    });
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    root.querySelectorAll<HTMLButtonElement>('[data-cls]').forEach((b) => b.addEventListener('click', () => {
+      cls = Number(b.dataset.cls);
+      root.querySelectorAll<HTMLButtonElement>('[data-cls]').forEach((o) => { o.classList.toggle('on', o === b); o.setAttribute('aria-pressed', String(o === b)); });
+    }));
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => b.addEventListener('click', () => {
+      data = preset(b.dataset.preset!); net.reset(); epoch = 0; loss = NaN; start();
+    }));
+    root.querySelector('[data-clear]')!.addEventListener('click', () => {
+      data = []; net.reset(); epoch = 0; loss = NaN; render();
+    });
+
+    readColors(); build(); render(); start();
+
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(root);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    let rt = 0;
+    new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(() => { build(); render(); }, 120); }).observe(root);
+    const recolor = () => { readColors(); render(); };
+    new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-nn]').forEach(init);
+</script>
