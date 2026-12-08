@@ -8,7 +8,7 @@ export const profile = {
   handle: 'TheNameisSea',
   headline: 'Computer Science student · AI / ML engineer',
   tagline:
-    'I build machine-learning systems end to end: deepfake-voice detection, LLM document search, vision models for robot arms, gene-expression classifiers and neural surrogates for simulation. Co-first author of a paper under review at ICLR 2027.',
+    'I build machine-learning systems end to end: deepfake-voice detection, LLM document search, vision models for robot arms, gene-expression classifiers and neural surrogates for simulation.',
   status: 'Open to AI / ML internships · Hanoi or remote',
   location: 'Hanoi, Vietnam',
   email: 'chihaido06@gmail.com',
