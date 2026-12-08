@@ -21,8 +21,8 @@ export const profile = {
     linkedin: 'https://www.linkedin.com/in/do-chi-hai/',
   },
   about: [
-    'I am a third-year Computer Science student at VinUniversity and a research assistant on campus. I like taking a model from data to something people can use. That has meant detecting cloned voices in live video calls, getting LLMs to answer only from the documents they were given, and finding where vision models break when a robot’s camera moves.',
-    'My research covers deep learning for scientific data (indoor airflow, two-phase boiling, battery heat), ML for medical data, and interpretability for large language models, where I adapt sparse autoencoders and probes to the question we are asking of the model.',
+    'I am a third-year Computer Science student at VinUniversity and a research assistant on campus. I’m interested in how models behave beyond what they were trained for: new data, new conditions, and inputs designed to fool them.',
+    'My research covers deep learning for scientific data (indoor airflow, two-phase boiling, battery heat), ML for medical data, and interpretability for large language models.',
     'Outside ML I do cybersecurity: CTFs, Kali Linux, and tools like nmap, Wireshark, Burp Suite and Metasploit.',
   ],
   interests: [
