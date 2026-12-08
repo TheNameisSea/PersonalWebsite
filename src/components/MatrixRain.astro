@@ -1,0 +1,87 @@
+---
+// Subtle "matrix" rain for the hero background. Letters fall slowly down the same 18px grid as the
+// background dots, in a colour close to the dots, and fade out behind themselves.
+// Paused off-screen / in hidden tabs, and not shown at all with prefers-reduced-motion.
+---
+
+<canvas class="rain" data-rain aria-hidden="true"></canvas>
+
+<style>
+  .rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  @media (prefers-reduced-motion: reduce) { .rain { display: none; } }
+</style>
+
+<script>
+  const CELL = 18; // must match the hero dot grid (background-size)
+  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789<>/{}[]=+*#$%&';
+  const TRAIL = '#2c323d';   // a touch brighter than the dots (--line #272c36)
+  const HEAD = '#454d5a';    // the falling letter itself
+  const TICK = 130;          // ms per step; each column moves at most one row per step
+
+  function init(canvas: HTMLCanvasElement) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = canvas.getContext('2d')!;
+    let cols = 0, rows = 0, dpr = 1;
+    let ch: Uint8Array, life: Float32Array;
+    let drops: { y: number; speed: number; wait: number }[] = [];
+    let running = false, raf = 0, last = 0, visible = true;
+    const rnd = () => Math.floor(Math.random() * GLYPHS.length);
+
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+      cols = Math.ceil(r.width / CELL); rows = Math.ceil(r.height / CELL);
+      ch = new Uint8Array(cols * rows); life = new Float32Array(cols * rows);
+      drops = Array.from({ length: cols }, () => ({ y: -Math.floor(Math.random() * rows * 1.5), speed: 0.35 + Math.random() * 0.45, wait: 0 }));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.font = '12px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    }
+
+    function step() {
+      for (let i = 0; i < life.length; i++) if (life[i] > 0) life[i] = Math.max(0, life[i] - 0.075);
+      // a few trail letters flicker to new glyphs
+      for (let k = 0; k < 3; k++) { const i = Math.floor(Math.random() * life.length); if (life[i] > 0.2) ch[i] = rnd(); }
+      drops.forEach((d, c) => {
+        if (d.wait > 0) { d.wait--; return; }
+        if (Math.random() > d.speed) return;
+        d.y++;
+        if (d.y >= 0 && d.y < rows) { const i = d.y * cols + c; ch[i] = rnd(); life[i] = 1; }
+        if (d.y >= rows + 14) { d.y = -1; d.speed = 0.35 + Math.random() * 0.45; d.wait = 10 + Math.floor(Math.random() * 120); }
+      });
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const i = y * cols + x, l = life[i];
+        if (l <= 0) continue;
+        ctx.globalAlpha = Math.min(1, l * 1.1);
+        ctx.fillStyle = l > 0.95 ? HEAD : TRAIL;
+        ctx.fillText(GLYPHS[ch[i]], x * CELL + CELL / 2, y * CELL + CELL / 2);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function frame(now: number) {
+      if (!running) return;
+      raf = requestAnimationFrame(frame);
+      if (now - last < TICK) return;
+      last = now; step(); draw();
+    }
+    const wake = () => { if (!running && visible && !document.hidden) { running = true; raf = requestAnimationFrame(frame); } };
+    const stop = () => { running = false; cancelAnimationFrame(raf); };
+
+    resize();
+    for (let i = 0; i < 60; i++) step(); // start mid-rain instead of empty
+    draw();
+    let rt = 0;
+    new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(() => { resize(); for (let i = 0; i < 40; i++) step(); draw(); }, 150); }).observe(canvas);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? wake() : stop(); }).observe(canvas);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : wake()));
+    wake();
+  }
+
+  document.querySelectorAll<HTMLCanvasElement>('[data-rain]').forEach(init);
+</script>

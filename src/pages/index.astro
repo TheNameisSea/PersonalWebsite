@@ -1,10 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
-import NeuralPlayground from '../components/NeuralPlayground.astro';
+import Cat from '../components/Cat.astro';
+import MatrixRain from '../components/MatrixRain.astro';
 import Glyph from '../components/Glyph.astro';
-import { Image } from 'astro:assets';
-import photo from '../assets/photos/do-chi-hai.jpg';
 import { profile, experience, publications, projects, skills, education } from '../data/profile';
 
 const visibleProjects = projects.filter((p) => !p.hidden);
@@ -18,29 +17,26 @@ const jobs = experience.filter((e) => !e.hidden);
 
   <main>
     <!-- ============ HERO ============ -->
-    <div class="hero" data-flow-host>
-      <div class="stage">
-        <NeuralPlayground />
-      </div>
-      <div class="wrap hero-inner">
-        <div class="panel box">
-          <p class="prompt mono"><span class="accent">$</span> whoami</p>
-          <h1>
-            <span class="pixel big">{profile.name}</span>
-          </h1>
-          <p class="headline mono">{profile.headline}</p>
-          <p class="tagline">{profile.tagline}</p>
-          <p class="status mono"><span class="dot"></span>{profile.status}</p>
-          <div class="cta">
-            <a class="btn primary" href="#projects">see projects ↓</a>
-            <a class="btn" href="/cv">cv ▤</a>
-            <a class="btn" href={profile.links.github} target="_blank" rel="noopener">github ↗</a>
+    <div class="hero">
+      <MatrixRain />
+      <div class="wrap hero-grid">
+        <Cat>
+          <div class="panel box">
+            <p class="prompt mono"><span class="accent">$</span> whoami</p>
+            <h1>
+              <span class="pixel big">{profile.name}</span>
+            </h1>
+            <p class="headline mono">{profile.headline}</p>
+            <p class="tagline">{profile.tagline}</p>
+            <p class="status mono"><span class="dot"></span>{profile.status}</p>
+            <div class="cta">
+              <a class="btn primary" href="#projects">see projects ↓</a>
+              <a class="btn" href="/cv">cv ▤</a>
+              <a class="btn" href={profile.links.github} target="_blank" rel="noopener">github ↗</a>
+            </div>
           </div>
-        </div>
+        </Cat>
       </div>
-      <p class="wrap caption mono muted">
-        fig. 0: a tiny neural network training live in your browser. Click to add points, shift-click for the other colour.
-      </p>
     </div>
 
     <!-- ============ ABOUT ============ -->
@@ -52,9 +48,6 @@ const jobs = experience.filter((e) => !e.hidden);
             {profile.about.map((p) => <p>{p}</p>)}
           </div>
           <aside class="facts box mono">
-            <figure class="photo">
-              <Image src={photo} alt={`Portrait of ${profile.name}`} width={480} height={480} widths={[240, 480]} sizes="240px" loading="lazy" />
-            </figure>
             <dl>
               <dt>based in</dt><dd>{profile.location}</dd>
               <dt>studying</dt><dd>CS @ VinUniversity, year 3</dd>
@@ -216,23 +209,18 @@ const jobs = experience.filter((e) => !e.hidden);
   .accent { color: var(--accent); }
 
   /* hero */
-  .hero { position: relative; border-bottom: 2px solid var(--line-strong); }
-  .stage { position: absolute; inset: 0 0 34px 0; }
-  .hero-inner {
-    position: relative;
-    min-height: clamp(520px, 78vh, 700px);
-    display: flex;
-    align-items: flex-end;
-    padding-top: 40px;
-    padding-bottom: 72px;
-    pointer-events: none;
+  .hero {
+    border-bottom: 2px solid var(--line-strong);
+    background-image: radial-gradient(var(--line) 1px, transparent 1.6px);
+    background-size: 18px 18px;
   }
-  .panel {
-    pointer-events: auto;
-    max-width: 600px;
-    padding: 24px 26px 26px;
-    background: color-mix(in srgb, var(--surface) 96%, transparent);
+  .hero-grid {
+    display: flex; justify-content: center; align-items: center;
+    min-height: clamp(500px, 72vh, 640px); padding-top: 90px; padding-bottom: 56px;
   }
+  .hero { position: relative; overflow: hidden; }
+  .hero-grid { position: relative; z-index: 1; }
+  .panel { max-width: 640px; padding: 26px 28px 28px; background: var(--surface); }
   .prompt { margin: 0; font-size: 13px; color: var(--muted); }
   h1 { margin: 14px 0 6px; }
   .big { font-size: clamp(52px, 9vw, 84px); line-height: 1; display: block; padding-top: 0.12em; }
@@ -241,21 +229,16 @@ const jobs = experience.filter((e) => !e.hidden);
   .status { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 0 0 18px; }
   .dot { width: 8px; height: 8px; background: #22c55e; box-shadow: 0 0 0 3px color-mix(in srgb, #22c55e 30%, transparent); }
   .cta { display: flex; flex-wrap: wrap; gap: 10px; }
-  .caption { position: relative; font-size: 11px; margin: 0 auto; height: 34px; display: flex; align-items: center; }
 
   @media (max-width: 720px) {
-    .stage { position: relative; inset: auto; height: 380px; }
-    .hero-inner { min-height: 0; padding-top: 0; padding-bottom: 16px; margin-top: -16px; }
+    .hero-grid { min-height: 0; padding-top: 72px; padding-bottom: 28px; }
     .panel { padding: 18px; }
-    .caption { height: auto; padding-bottom: 14px; }
   }
 
   /* about */
   .about-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 32px; align-items: start; }
   .prose p { margin: 0 0 14px; font-size: 17px; }
   .facts { padding: 18px 20px; font-size: 13px; }
-  .photo { margin: 0 0 16px; width: 160px; border: 2px solid var(--line-strong); box-shadow: 4px 4px 0 var(--accent); }
-  .photo img { width: 100%; height: auto; display: block; }
   .facts dl { margin: 0; }
   .facts dt { color: var(--accent); margin-top: 10px; }
   .facts dt:first-child { margin-top: 0; }

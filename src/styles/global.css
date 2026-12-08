@@ -1,45 +1,5 @@
 /* ---------- tokens ---------- */
 :root {
-  --bg: #f8eef0; /* soft blush */
-  --surface: #fdf7f8;
-  --ink: #1d171a;
-  --muted: #6b5c62;
-  --line: #e6d3d8;
-  --line-strong: #1d171a;
-  --accent: #c0395f; /* rose */
-  --accent-2: #0e7490; /* teal */
-  --accent-ink: #fff;
-  --shadow: #1d171a;
-  --flow-bg: #f5e7ea;
-  --flow-solid: #d9bfc6;
-
-  --font-pixel: 'VT323', ui-monospace, monospace;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
-  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-
-  --wrap: 1120px;
-  --gutter: 16px;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #0c0e12;
-    --surface: #13161c;
-    --ink: #e8e4da;
-    --muted: #949aa6;
-    --line: #272c36;
-    --line-strong: #e8e4da;
-    --accent: #ff7a3d;
-    --accent-2: #4cc6d6;
-    --accent-ink: #0c0e12;
-    --shadow: #000;
-    --flow-bg: #0c0e12;
-    --flow-solid: #2d333e;
-    color-scheme: dark;
-  }
-}
-:root[data-theme='dark'] {
   --bg: #0c0e12;
   --surface: #13161c;
   --ink: #e8e4da;
@@ -50,8 +10,13 @@
   --accent-2: #4cc6d6;
   --accent-ink: #0c0e12;
   --shadow: #000;
-  --flow-bg: #0c0e12;
-  --flow-solid: #2d333e;
+
+  --font-pixel: 'VT323', ui-monospace, monospace;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --wrap: 1120px;
+  --gutter: 16px;
   color-scheme: dark;
 }
 

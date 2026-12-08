@@ -1,0 +1,134 @@
+---
+// A very simple pixel cat peeking over the top-right corner of the slotted box.
+// Line-art style: light outline, box-coloured fill, blue eyes (accent-2).
+// Eyes follow the cursor, it blinks, an ear twitches now and then, it smiles when you
+// hover its head and naps after 15s of inactivity. Decorative only (aria-hidden, no clicks).
+---
+
+<div class="cat-wrap" data-cat>
+  <canvas class="cat" width="30" height="24" aria-hidden="true"></canvas>
+  <slot />
+</div>
+
+<style>
+  /* --s = css px per art pixel; the canvas bottom sits on the box's top edge */
+  .cat-wrap { position: relative; z-index: 0; --s: 2.5px; }
+  .cat {
+    position: absolute; pointer-events: none; z-index: 0;
+    width: calc(30 * var(--s)); height: calc(24 * var(--s));
+    top: calc(-24 * var(--s) + 2px); right: calc(2 * var(--s));
+    image-rendering: pixelated; image-rendering: crisp-edges;
+  }
+  .cat-wrap > :global(:not(canvas)) { position: relative; z-index: 1; }
+  @media (max-width: 720px) { .cat-wrap { --s: 2px; } }
+</style>
+
+<script>
+  type Mood = 'idle' | 'happy' | 'sleep' | 'surprised';
+  const W = 30, H = 24;
+
+  function cssVar(n: string, fb: string) {
+    return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb;
+  }
+  const poly = (pts: number[][]) => (x: number, y: number) => {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  };
+
+  function init(root: HTMLElement) {
+    const canvas = root.querySelector('canvas')!;
+    const ctx = canvas.getContext('2d')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const C = { line: cssVar('--ink', '#e8e4da'), fill: cssVar('--surface', '#13161c'), eye: cssVar('--accent-2', '#4cc6d6'), z: cssVar('--muted', '#949aa6') };
+
+    let mood: Mood = 'idle', moodUntil = 0;
+    let eye = { x: 0, y: 0 }, eyeTarget = { x: 0, y: 0 }, hoverHead = false;
+    let blinkAt = performance.now() + 2000, twitchAt = performance.now() + 3500, twitchEar = 0;
+    let lastActive = performance.now();
+    let running = false, raf = 0, lastFrame = 0, visible = true;
+
+    const set = (x: number, y: number, c: string) => { ctx.fillStyle = c; ctx.fillRect(Math.floor(x), Math.floor(y), 1, 1); };
+
+    function render(now: number) {
+      ctx.clearRect(0, 0, W, H);
+      const t = now / 1000;
+      const m: Mood = mood === 'idle' && hoverHead ? 'happy' : mood;
+      const sleep = m === 'sleep';
+      const dy = sleep ? 2 : !reduced && Math.sin(t * 1.9) > 0.6 ? 1 : 0; // peeks up and down a little
+      const tw = now < twitchAt + 180 ? twitchEar : 0;
+      const lt = tw < 0 ? 1 : 0, rt = tw > 0 ? 1 : 0;
+
+      // outline from the sketch: a straight side running up into a pointed ear, then a small dip to
+      // the middle. Only the left half is defined; the right half is its exact mirror (pixel x <-> 31-x),
+      // so the cat is perfectly symmetric (each ear can still twitch on its own).
+      const half = (e: number) => poly([[7, 30], [7, 3 + dy + e], [12, 8 + dy], [14.5, 8.6 + dy], [16.5, 8.6 + dy], [16.5, 30]]);
+      const L = half(lt), R = half(rt);
+      const ins = (x: number, y: number) => (x <= 15 ? L(x + 0.5, y + 0.5) : R(31 - x + 0.5, y + 0.5));
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        if (ins(x, y)) set(x, y, C.fill);
+        else if (ins(x - 1, y) || ins(x + 1, y) || ins(x, y - 1) || ins(x, y + 1)) set(x, y, C.line);
+      }
+
+      // eyes
+      const eyeAt = (cx: number, cy: number) => {
+        cy += dy;
+        const line = (p: number[][], c = C.eye) => p.forEach(([a, b]) => set(cx + a, cy + b, c));
+        if (sleep) return line([[-1, 1], [0, 1]], C.z);
+        if (m === 'happy') return line([[-2, 0], [-1, -1], [0, -1], [1, 0]]);
+        if (now > blinkAt && now < blinkAt + 150) return line([[-1, 1], [0, 1]]);
+        const ex = Math.round(eye.x), ey = Math.round(eye.y);
+        const big = m === 'surprised' ? 1 : 0;
+        for (let yy = -1 - big; yy <= 1; yy++) for (let xx = -1 - big; xx <= big; xx++) set(cx + xx + ex, cy + yy + ey, C.eye);
+      };
+      eyeAt(13, 14); eyeAt(19, 14);
+
+      // sleepy z's
+      if (sleep) for (let k = 0; k < 2; k++) {
+        const p = (t * 0.3 + k / 2) % 1, x = 24 + k * 3 + Math.sin(p * 6), y = 7 - p * 8;
+        [[0, 0], [1, 0], [2, 0], [1, 1], [0, 2], [1, 2], [2, 2]].forEach(([a, b]) => set(x + a, y + b, C.z));
+      }
+    }
+
+    function activity() {
+      lastActive = performance.now();
+      if (mood === 'sleep') { mood = 'surprised'; moodUntil = performance.now() + 900; wake(); }
+    }
+    window.addEventListener('pointermove', (e) => {
+      activity();
+      const r = canvas.getBoundingClientRect(), s = r.width / W;
+      const cx = r.left + 16 * s, cy = r.top + 14 * s;
+      const vx = e.clientX - cx, vy = e.clientY - cy, d = Math.hypot(vx, vy) || 1, k = Math.min(1, d / 100);
+      eyeTarget = { x: (vx / d) * 1.2 * k, y: (vy / d) * 1.1 * k };
+      hoverHead = e.clientX > r.left + 6 * s && e.clientX < r.left + 26 * s && e.clientY > r.top && e.clientY < r.bottom;
+      if (reduced) { eye = { ...eyeTarget }; render(performance.now()); }
+    }, { passive: true });
+    ['scroll', 'keydown', 'pointerdown'].forEach((ev) => window.addEventListener(ev, activity, { passive: true }));
+
+    function frame(now: number) {
+      if (!running) return;
+      raf = requestAnimationFrame(frame);
+      if (now - lastFrame < 80) return; // ~12 fps
+      lastFrame = now;
+      eye.x += (eyeTarget.x - eye.x) * 0.4; eye.y += (eyeTarget.y - eye.y) * 0.4;
+      if (now > blinkAt + 150) blinkAt = now + 1800 + Math.random() * 3500;
+      if (now > twitchAt + 180) { twitchAt = now + 3000 + Math.random() * 5000; twitchEar = Math.random() < 0.5 ? -1 : 1; }
+      if (moodUntil && now > moodUntil) { mood = 'idle'; moodUntil = 0; }
+      if (mood === 'idle' && now - lastActive > 15000) mood = 'sleep';
+      if (mood === 'sleep') eyeTarget = { x: 0, y: 0 };
+      render(now);
+    }
+    function wake() { if (!reduced && !running && visible) { running = true; raf = requestAnimationFrame(frame); } }
+    function stop() { running = false; cancelAnimationFrame(raf); }
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? wake() : stop(); }).observe(root);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : wake()));
+
+    render(performance.now());
+    wake();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-cat]').forEach(init);
+</script>

@@ -14,9 +14,6 @@ const links = [
     <nav aria-label="Main">
       {links.map((l) => <a class="mono" href={l.href}>{l.label}</a>)}
     </nav>
-    <button class="theme mono" type="button" data-theme-toggle aria-label="Toggle dark mode">
-      <span class="t-light">[ ☾ dark ]</span><span class="t-dark">[ ☀ light ]</span>
-    </button>
   </div>
 </header>
 
@@ -56,39 +53,7 @@ const links = [
     color: var(--muted);
   }
   nav a:hover { color: var(--accent); }
-  .theme {
-    font-size: 12px;
-    background: none;
-    border: 1px solid var(--line);
-    color: var(--ink);
-    padding: 6px 8px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .theme:hover { border-color: var(--accent); color: var(--accent); }
-  .t-dark { display: none; }
-  :global(:root[data-theme='dark']) .t-dark { display: inline; }
-  :global(:root[data-theme='dark']) .t-light { display: none; }
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .t-dark { display: inline; }
-    :global(:root:not([data-theme='light'])) .t-light { display: none; }
-  }
   @media (max-width: 720px) {
     nav { display: none; }
-    .theme { margin-left: auto; }
   }
 </style>
-
-<script>
-  document.querySelectorAll('[data-theme-toggle]').forEach((btn) =>
-    btn.addEventListener('click', () => {
-      const root = document.documentElement;
-      const isDark =
-        root.dataset.theme === 'dark' ||
-        (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
-      const next = isDark ? 'light' : 'dark';
-      root.dataset.theme = next;
-      try { localStorage.setItem('theme', next); } catch (e) {}
-    }),
-  );
-</script>

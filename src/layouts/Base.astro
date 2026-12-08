@@ -17,12 +17,13 @@ const {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0c0e12" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content={new URL('/og.jpg', Astro.site).href} />
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
     <meta name="twitter:card" content="summary" />
@@ -33,13 +34,6 @@ const {
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=VT323&display=swap"
       rel="stylesheet"
     />
-    <script is:inline>
-      // apply saved theme before paint (no flash)
-      try {
-        const t = localStorage.getItem('theme');
-        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
-      } catch (e) {}
-    </script>
     <slot name="head" />
   </head>
   <body>
