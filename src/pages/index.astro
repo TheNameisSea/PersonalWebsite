@@ -4,6 +4,8 @@ import Nav from '../components/Nav.astro';
 import Cat from '../components/Cat.astro';
 import MatrixRain from '../components/MatrixRain.astro';
 import Glyph from '../components/Glyph.astro';
+import { Image } from 'astro:assets';
+import photo from '../assets/photos/do-chi-hai.jpg';
 import { profile, experience, publications, projects, skills, education } from '../data/profile';
 
 const visibleProjects = projects.filter((p) => !p.hidden);
@@ -48,6 +50,9 @@ const jobs = experience.filter((e) => !e.hidden);
             {profile.about.map((p) => <p>{p}</p>)}
           </div>
           <aside class="facts box mono">
+            <figure class="photo">
+              <Image src={photo} alt={`Portrait of ${profile.name}`} width={480} height={480} widths={[240, 480]} sizes="160px" loading="lazy" />
+            </figure>
             <dl>
               <dt>based in</dt><dd>{profile.location}</dd>
               <dt>studying</dt><dd>CS @ VinUniversity, year 3</dd>
@@ -239,6 +244,8 @@ const jobs = experience.filter((e) => !e.hidden);
   .about-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 32px; align-items: start; }
   .prose p { margin: 0 0 14px; font-size: 17px; }
   .facts { padding: 18px 20px; font-size: 13px; }
+  .photo { margin: 0 0 16px; width: 160px; border: 2px solid var(--line-strong); box-shadow: 4px 4px 0 var(--accent); }
+  .photo img { width: 100%; height: auto; display: block; }
   .facts dl { margin: 0; }
   .facts dt { color: var(--accent); margin-top: 10px; }
   .facts dt:first-child { margin-top: 0; }
