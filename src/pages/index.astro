@@ -6,7 +6,7 @@ import MatrixRain from '../components/MatrixRain.astro';
 import Glyph from '../components/Glyph.astro';
 import { Image } from 'astro:assets';
 import photo from '../assets/photos/do-chi-hai.jpg';
-import { profile, experience, publications, projects, skills, education } from '../data/profile';
+import { profile, experience, projects, skills, education } from '../data/profile';
 
 const visibleProjects = projects.filter((p) => !p.hidden);
 const featured = visibleProjects.filter((p) => p.featured);
@@ -89,21 +89,6 @@ const jobs = experience.filter((e) => !e.hidden);
             </li>
           ))}
         </ol>
-
-        <h3 class="sub pixel">publications</h3>
-        <ul class="pubs">
-          {publications.map((p) => (
-            <li class="box pub">
-              <p class="pub-title">{p.title}</p>
-              {p.authors && <p class="muted">{p.authors}</p>}
-              {p.note && <p class="pub-note">{p.note}</p>}
-              <p class="mono venue">{p.venue}</p>
-              <div class="links mono">
-                {p.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}
-              </div>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
 
@@ -279,12 +264,6 @@ const jobs = experience.filter((e) => !e.hidden);
   }
 
   .sub { font-size: 30px; margin: 20px 0 16px; text-transform: lowercase; }
-  .pubs { list-style: none; padding: 0; margin: 0; }
-  .pub { padding: 18px 20px; }
-  .pub p { margin: 0 0 4px; }
-  .pub-title { font-weight: 600; }
-  .venue { font-size: 13px; color: var(--accent); }
-  .pub-note { font-size: 14px; }
 
   /* projects */
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }

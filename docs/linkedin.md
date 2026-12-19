@@ -2,7 +2,7 @@
 
 ## Headline (max 220 chars)
 
-CS @ VinUniversity | AI/ML Research Assistant | Co-first author, ICLR 2027 submission | LLMs & retrieval · speech deepfake detection · computer vision | Open to AI/ML internships
+CS @ VinUniversity | AI/ML Research Assistant | LLMs & retrieval · speech deepfake detection · computer vision | Open to AI/ML internships
 
 ## About
 
@@ -13,7 +13,7 @@ Some things I've built:
 • Text extraction and retrieval for GoverNote, an LLM meeting assistant that answers only from the given documents and cites its sources.
 • Perception models (CNN, CoordConv, DSNT) for a study of where vision-based robot-arm control breaks.
 • An 11-class cancer classifier from gene-expression data.
-• LGO, a plug-in branch for neural operators that predict 3D indoor airflow. I'm co-first author on the paper, which is under review at ICLR 2027.
+• LGO, a plug-in branch for neural operators that predict 3D indoor airflow, which I co-led.
 
 I'm also interested in LLM interpretability (sparse autoencoders, probes) and do cybersecurity on the side: CTFs, Kali Linux, nmap, Wireshark, Burp Suite, Metasploit.
 
@@ -29,7 +29,7 @@ Looking for AI/ML research or engineering internships, in Hanoi or remote.
 
 Deep-learning surrogates that predict 3D indoor airflow in place of slow CFD simulation.
 
-• Co-first author of LGO, a plug-in local geometry branch for neural operators that predict 3D indoor airflow (velocity and temperature) from a room's geometry and boundary conditions. Under review at ICLR 2027.
+• Co-led LGO, a plug-in local geometry branch for neural operators that predict 3D indoor airflow (velocity and temperature) from a room's geometry and boundary conditions.
 • Adding LGO improved accuracy for every host model we tested (Geom-DeepONet, a cross-attention operator and a graph-kernel operator), with the largest gains on unseen room layouts.
 • Built the CFD data-generation pipeline and released the indoor airflow dataset publicly.
 

@@ -1,5 +1,5 @@
 ---
-import { profile, experience, publications, projects, skills, education } from '../data/profile';
+import { profile, experience, projects, skills, education } from '../data/profile';
 
 const jobs = experience.filter((e) => !e.hidden);
 const cvProjects = projects.filter((p) => !p.hidden && p.cv);
@@ -44,8 +44,7 @@ const strip = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/
         <h2>Summary</h2>
         <p>
           Third-year CS student at VinUniversity building ML systems end to end: speech deepfake detection, LLM retrieval,
-          vision for robot control, gene-expression classification and neural surrogates for simulation. Co-first author of
-          a paper under review at ICLR 2027. Also practises cybersecurity (CTFs, pentest tools). Seeking AI / ML internships.
+          vision for robot control, gene-expression classification and neural surrogates for simulation. Also practises cybersecurity (CTFs, pentest tools). Seeking AI / ML internships.
         </p>
       </section>
 
@@ -67,15 +66,6 @@ const strip = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/
             <div class="row"><strong>{e.role}, {e.unit}</strong><span>{e.end === 'incoming' ? `Incoming, ${e.start}` : `${e.start} – ${e.end}`}</span></div>
             <div class="row sub"><span>{e.org}{e.location ? `, ${e.location}` : ''}</span></div>
             <ul>{(e.cvBullets ?? e.bullets).map((b) => <li>{b}</li>)}</ul>
-          </div>
-        ))}
-      </section>
-
-      <section>
-        <h2>Publications</h2>
-        {publications.map((p) => (
-          <div class="item">
-            <p class="pub">{p.authors && <>{p.authors}. </>}<em>{p.title}.</em> {p.venue}. {p.note}.</p>
           </div>
         ))}
       </section>

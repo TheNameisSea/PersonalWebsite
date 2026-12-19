@@ -60,13 +60,13 @@ export const experience: Experience[] = [
     location: 'Hanoi',
     summary: 'Deep-learning surrogates that predict 3D indoor airflow in place of slow CFD simulation.',
     bullets: [
-      'Co-first author of LGO, a plug-in local geometry branch for neural operators that predict 3D indoor airflow (velocity and temperature) from a room’s geometry and boundary conditions. Under review at ICLR 2027.',
+      'Co-led LGO, a plug-in local geometry branch for neural operators that predict 3D indoor airflow (velocity and temperature) from a room’s geometry and boundary conditions.',
       'Adding LGO improved accuracy for every host model we tested (Geom-DeepONet, a cross-attention operator and a graph-kernel operator), with the largest gains on unseen room layouts.',
       'LGO is zero-initialised, so each hybrid starts identical to its host and only learns what the host is missing.',
       'Built the CFD data-generation pipeline and released the indoor airflow dataset publicly.',
     ],
     cvBullets: [
-      'Co-first author of LGO, a plug-in local geometry branch for neural operators that predict 3D indoor airflow from room geometry and boundary conditions (under review, ICLR 2027).',
+      'Co-led LGO, a plug-in local geometry branch for neural operators that predict 3D indoor airflow from room geometry and boundary conditions.',
       'LGO improved every host model tested (Geom-DeepONet, cross-attention, graph-kernel), most on unseen room layouts.',
       'Built the CFD data-generation pipeline and released the dataset publicly.',
     ],
@@ -100,20 +100,6 @@ export const experience: Experience[] = [
   },
 ];
 
-export const publications = [
-  {
-    title:
-      'LGO: A Local Geometry Branch for Augmenting Neural Operators in 3D Indoor Airflow Prediction',
-    venue: 'Under review at ICLR 2027',
-    note: 'Co-first author (equal contribution)',
-    authors: '', // full author list once the anonymity period ends
-    links: [
-      { label: 'Code', href: 'https://github.com/TheNameisSea/lgo-indoor-airflow' },
-      { label: 'Dataset', href: 'https://doi.org/10.5281/zenodo.22955315' },
-    ],
-  },
-];
-
 export type Project = {
   slug: string;
   title: string;
@@ -137,10 +123,10 @@ export const projects: Project[] = [
   {
     slug: 'lgo',
     title: 'LGO: Local Geometry Branch',
-    kind: 'Research · ICLR 2027 submission',
+    kind: 'Research · CEI',
     tagline:
       'An add-on branch that gives neural operators local geometric context, used to predict airflow anywhere in a 3D room.',
-    mine: 'Co-first author. I also built the CFD dataset pipeline.',
+    mine: 'Co-led the project. I also built the CFD dataset pipeline.',
     bullets: [
       'Works straight from a boundary point cloud and its boundary conditions. It needs no signed-distance field, volume mesh or hand-picked vent positions.',
       'Each query point attends to nearby boundary points grouped by type (supply, return, wall, leak), seen as offsets in metres.',
